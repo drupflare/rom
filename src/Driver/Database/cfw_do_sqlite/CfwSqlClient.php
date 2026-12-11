@@ -389,8 +389,11 @@ final class CfwSqlClient
 
 		$request = json_encode(pw_encode($payload));
 		if (!is_string($request)) {
+			$hint = json_last_error() === JSON_ERROR_UTF8
+				? ' (a bound value is not valid UTF-8; store binary text as base64) in: ' . substr($context, 0, 120)
+				: '';
 			throw new HostBridgeException(
-				'Could not encode the request for the host: ' . json_last_error_msg(),
+				'Could not encode the request for the host: ' . json_last_error_msg() . $hint,
 			);
 		}
 
