@@ -387,11 +387,14 @@ final class CfwSqlClient
 	{
 		$this->statementCount++;
 
-		$request = json_encode(pw_encode($payload));
+		// the driver reads rows only, and columns with values would send every value a second time
+		$request = json_encode(pw_encode($payload + ['omit' => ['columns', 'values']]));
 		if (!is_string($request)) {
-			$hint = json_last_error() === JSON_ERROR_UTF8
-				? ' (a bound value is not valid UTF-8; store binary text as base64) in: ' . substr($context, 0, 120)
-				: '';
+			$hint =
+				json_last_error() === JSON_ERROR_UTF8
+					? ' (a bound value is not valid UTF-8; store binary text as base64) in: ' .
+						substr($context, 0, 120)
+					: '';
 			throw new HostBridgeException(
 				'Could not encode the request for the host: ' . json_last_error_msg() . $hint,
 			);

@@ -3461,6 +3461,20 @@ ok(
 	$plainSql,
 );
 // #endregion
+// #region reply trimming
+$sent = [];
+$askingHost = static function (string $json) use (&$sent): string {
+	$sent[] = json_decode($json, true);
+	return '{"ok":true,"rows":[{"a":1}],"results":[],"readResult":null}';
+};
+$asking = new CfwSqlClient($askingHost, $askingHost, false);
+$asking->exec('SELECT 1 AS a');
+ok(
+	'a request asks the host to leave out the fields the driver does not read',
+	($sent[0]['omit'] ?? null) === ['columns', 'values'],
+	json_encode($sent[0] ?? null),
+);
+// #endregion
 echo "\nhost calls: {$host->execCalls} single, {$host->txnCalls} transactional ({$host->speculativeCalls} rolled back over {$host->replayedStatements} replayed statements)\n";
 echo "\n$pass passed, $fail failed\n";
 exit($fail === 0 ? 0 : 1);
